@@ -1,12 +1,15 @@
-import { default as Navbar } from './Navbar';
-import { default as Hero } from './Hero';
-import { default as About } from './About';
-import { default as Tech } from './Tech';
-import { default as Experience } from './Experience';
-import { default as Works } from './Works';
-import { default as Contact } from './Contact';
-import { default as CosmicGridCanvas } from './canvas/CosmicGrid';
-import Footer from './Footer';
+import Navbar from "./Navbar";
+import Hero from "./Hero";
+import About from "./About";
+import Tech from "./Tech";
+import Experience from "./Experience";
+import Works from "./Works";
+import Contact from "./Contact";
+import CosmicGridCanvas from "./canvas/CosmicGrid";
+import Footer from "./Footer";
+import CustomCursor from "./CustomCursor";
+import BootSequence from "./BootSequence";
+import ScrollTelemetryHUD from "./ScrollTelemetryHUD";
 
 export {
   Navbar,
@@ -17,5 +20,8 @@ export {
   Works,
   Contact,
   CosmicGridCanvas,
-  Footer
-}
+  Footer,
+  CustomCursor,
+  BootSequence,
+  ScrollTelemetryHUD,
+};

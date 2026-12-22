@@ -1,180 +1,265 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
-
 import { SectionWrapper } from "../hoc";
-import { slideIn } from "../utils/motion";
+import { slideIn, textVariant } from "../utils/motion";
 import EarthCanvas from "./canvas/Earth";
+import SpotlightCard from "./SpotlightCard";
+import { profile } from "../constants";
+import {
+  CheckIcon,
+  CopyIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  MailIcon,
+} from "./Icons";
 
 const Contact = () => {
-  const formRef = useRef();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState("idle"); // idle | sending | sent
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText(profile.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-    // Placeholder submit
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return;
+    setStatus("sending");
     setTimeout(() => {
-        setLoading(false);
-        alert("Transmission sent!");
-        setForm({ name: "", email: "", message: "" });
-    }, 1000);
+      setStatus("sent");
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${form.name}`);
+      const body = encodeURIComponent(`${form.message}\n\nReply to: ${form.email}`);
+      window.open(`mailto:${profile.email}?subject=${subject}&body=${body}`, "_blank");
+      setForm({ name: "", email: "", message: "" });
+      setTimeout(() => setStatus("idle"), 4500);
+    }, 650);
+  };
+
+  const inputStyle = {
+    width: "100%",
+    background: "rgba(4, 7, 15, 0.72)",
+    padding: "0.9rem 1.1rem",
+    color: "#f8fafc",
+    borderRadius: "12px",
+    outline: "none",
+    border: "1px solid rgba(148, 163, 184, 0.18)",
+    fontSize: "0.94rem",
+    transition: "border-color 0.25s ease, box-shadow 0.25s ease",
   };
 
   return (
-    <div
-      style={{
-          display: "flex",
-          flexDirection: "column-reverse",
-          gap: "2.5rem",
-          overflow: "hidden"
-      }}
-      className="xl:mt-12 xl:flex-row"
-    >
-      <motion.div
-        variants={slideIn("left", "tween", 0.2, 1)}
-        className="glass-panel"
-        style={{ flex: 0.75, padding: "3rem", borderRadius: "2rem", border: "1px solid rgba(255, 255, 255, 0.1)" }}
-      >
-        <p className="sub-text">Get in touch</p>
-        <h3 className="head-text">Contact.</h3>
+    <>
+      <motion.div variants={textVariant()}>
+        <span className="section-kicker">Telemetry Uplink</span>
+        <h2 className="section-title">
+          Initiate <span className="text-gradient">Connection</span>
+        </h2>
+      </motion.div>
 
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          style={{ display: "flex", flexDirection: "column", gap: "2rem", marginTop: "3rem" }}
-        >
-          <label style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ color: "white", fontWeight: "600", marginBottom: "0.75rem", fontSize: "14px", textTransform: "uppercase", letterSpacing: "1px" }}>Your Name</span>
-            <input
-              type='text'
-              name='name'
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Ex: Elon Musk"
-              style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  padding: "1rem 1.5rem",
-                  color: "white",
-                  borderRadius: "12px",
-                  outline: "none",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  fontSize: "16px",
-                  transition: "all 0.3s"
-              }}
-              onFocus={(e) => e.target.style.borderColor = "var(--nebula-blue)"}
-              onBlur={(e) => e.target.style.borderColor = "rgba(255, 255, 255, 0.1)"}
-            />
-          </label>
-          <label style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ color: "white", fontWeight: "600", marginBottom: "0.75rem", fontSize: "14px", textTransform: "uppercase", letterSpacing: "1px" }}>Your Email</span>
-            <input
-              type='email'
-              name='email'
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Ex: chamara@example.com"
-              style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  padding: "1rem 1.5rem",
-                  color: "white",
-                  borderRadius: "12px",
-                  outline: "none",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  fontSize: "16px",
-                  transition: "all 0.3s"
-              }}
-              onFocus={(e) => e.target.style.borderColor = "var(--nebula-blue)"}
-              onBlur={(e) => e.target.style.borderColor = "rgba(255, 255, 255, 0.1)"}
-            />
-          </label>
-          <label style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ color: "white", fontWeight: "600", marginBottom: "0.75rem", fontSize: "14px", textTransform: "uppercase", letterSpacing: "1px" }}>Your Message</span>
-            <textarea
-              rows={5}
-              name='message'
-              value={form.message}
-              onChange={handleChange}
-              placeholder='Tell me about your project...'
-              style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  padding: "1rem 1.5rem",
-                  color: "white",
-                  borderRadius: "12px",
-                  outline: "none",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  fontSize: "16px",
-                  resize: "none",
-                  transition: "all 0.3s"
-              }}
-              onFocus={(e) => e.target.style.borderColor = "var(--nebula-blue)"}
-              onBlur={(e) => e.target.style.borderColor = "rgba(255, 255, 255, 0.1)"}
-            />
-          </label>
-
-          <button
-            type='submit'
-            style={{
-                background: "linear-gradient(90deg, var(--nebula-blue), var(--nebula-purple))",
-                padding: "1rem 3rem",
-                outline: "none",
-                width: "fit-content",
-                color: "white",
-                fontWeight: "bold",
-                borderRadius: "30px",
-                border: "none",
-                cursor: "pointer",
-                boxShadow: "0 0 20px rgba(0, 255, 157, 0.3)",
-                transition: "all 0.3s"
-            }}
-            onMouseOver={(e) => e.target.style.transform = "scale(1.05)"}
-            onMouseOut={(e) => e.target.style.transform = "scale(1)"}
+      <div className="contact-layout" style={{ marginTop: "2.5rem" }}>
+        {/* Left: Console Form */}
+        <motion.div variants={slideIn("left", "tween", 0.1, 0.7)}>
+          <SpotlightCard
+            accent="#00F0FF"
+            style={{ padding: "clamp(1.5rem, 3vw, 2.35rem)" }}
           >
-            {loading ? "Transmitting..." : "Send Message"}
-          </button>
-        </form>
+            {/* Direct Email Copy Strip */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "0.75rem",
+                padding: "0.85rem 1rem",
+                borderRadius: "14px",
+                background: "rgba(0, 240, 255, 0.06)",
+                border: "1px solid rgba(0, 240, 255, 0.22)",
+                marginBottom: "1.65rem",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                <span style={{ color: "#00F0FF", display: "flex" }}>
+                  <MailIcon size={18} />
+                </span>
+                <span className="font-mono" style={{ fontSize: "0.82rem", color: "#e2e8f0" }}>
+                  {profile.email}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="font-mono"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  padding: "0.38rem 0.78rem",
+                  borderRadius: "999px",
+                  border: "1px solid rgba(0, 240, 255, 0.35)",
+                  background: "rgba(4, 7, 15, 0.75)",
+                  color: copied ? "#10B981" : "#00F0FF",
+                  fontSize: "0.72rem",
+                  cursor: "pointer",
+                }}
+              >
+                {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
 
-        <div style={{ marginTop: '3rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '2rem' }}>
-          <p style={{ color: '#aaa', fontSize: '14px', marginBottom: '1.5rem', textTransform: 'uppercase', letterSpacing: '2px' }}>Social Transmission</p>
-          <div style={{ display: 'flex', gap: '1.5rem' }}>
-            <motion.a
-                href="https://github.com/ChamaraJanith"
-                target="_blank"
-                whileHover={{ scale: 1.1 }}
-                className="glass-panel"
-                style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: 'white', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '15px' }}
+            <form
+              onSubmit={handleSubmit}
+              style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}
             >
-                <span style={{ fontSize: '20px' }}>🐙</span> GitHub
-            </motion.a>
-            <motion.a
-                href="https://www.linkedin.com/in/chamara-abeyrathna-a22353376/"
-                target="_blank"
-                whileHover={{ scale: 1.1 }}
-                className="glass-panel"
-                style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: 'white', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '15px' }}
+              <label style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                <span
+                  className="font-mono"
+                  style={{ fontSize: "0.72rem", color: "#94a3b8", letterSpacing: "0.1em" }}
+                >
+                  YOUR NAME
+                </span>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Enter your name"
+                  style={inputStyle}
+                />
+              </label>
+
+              <label style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                <span
+                  className="font-mono"
+                  style={{ fontSize: "0.72rem", color: "#94a3b8", letterSpacing: "0.1em" }}
+                >
+                  YOUR EMAIL
+                </span>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="name@company.com"
+                  style={inputStyle}
+                />
+              </label>
+
+              <label style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                <span
+                  className="font-mono"
+                  style={{ fontSize: "0.72rem", color: "#94a3b8", letterSpacing: "0.1em" }}
+                >
+                  MESSAGE PAYLOAD
+                </span>
+                <textarea
+                  rows={4}
+                  name="message"
+                  required
+                  value={form.message}
+                  onChange={handleChange}
+                  placeholder="Tell me about your engineering team, role, or project..."
+                  style={{ ...inputStyle, resize: "vertical" }}
+                />
+              </label>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                <button
+                  type="submit"
+                  className="btn-cyber-primary"
+                  disabled={status === "sending"}
+                >
+                  {status === "sending"
+                    ? "Dispatching..."
+                    : status === "sent"
+                    ? "Transmission Ready ✓"
+                    : "Transmit Message"}
+                </button>
+                {status === "sent" && (
+                  <span className="font-mono" style={{ fontSize: "0.76rem", color: "#10B981" }}>
+                    Email client opened for direct dispatch.
+                  </span>
+                )}
+              </div>
+            </form>
+
+            {/* Social Uplink Row */}
+            <div
+              style={{
+                marginTop: "1.85rem",
+                paddingTop: "1.35rem",
+                borderTop: "1px solid rgba(148, 163, 184, 0.14)",
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "0.75rem",
+              }}
             >
-                <span style={{ fontSize: '20px' }}>💼</span> LinkedIn
-            </motion.a>
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-cyber-ghost"
+                style={{ padding: "0.55rem 1.05rem", fontSize: "0.84rem" }}
+              >
+                <GitHubIcon size={16} /> GitHub
+              </a>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-cyber-ghost"
+                style={{ padding: "0.55rem 1.05rem", fontSize: "0.84rem" }}
+              >
+                <LinkedInIcon size={16} /> LinkedIn
+              </a>
+            </div>
+          </SpotlightCard>
+        </motion.div>
+
+        {/* Right: 3D Fresnel Telemetry Earth */}
+        <motion.div
+          variants={slideIn("right", "tween", 0.15, 0.7)}
+          style={{
+            position: "relative",
+            height: "clamp(360px, 48vw, 520px)",
+            borderRadius: "24px",
+            overflow: "hidden",
+          }}
+        >
+          <EarthCanvas />
+          <div
+            className="font-mono"
+            style={{
+              position: "absolute",
+              bottom: "1rem",
+              left: "50%",
+              transform: "translateX(-50%)",
+              padding: "0.45rem 0.9rem",
+              borderRadius: "999px",
+              background: "rgba(4, 7, 15, 0.78)",
+              border: "1px solid rgba(0, 240, 255, 0.25)",
+              fontSize: "0.7rem",
+              color: "#00F0FF",
+              whiteSpace: "nowrap",
+              pointerEvents: "none",
+            }}
+          >
+            DRAG GLOBE • COLOMBO {profile.coordinates}
           </div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        variants={slideIn("right", "tween", 0.2, 1)}
-        style={{ flex: 1, height: "auto", minHeight: "350px", display: "flex", alignItems: "center", justifyContent: "center" }}
-      >
-        <EarthCanvas />
-      </motion.div>
-    </div>
+        </motion.div>
+      </div>
+    </>
   );
 };
 
